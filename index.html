@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>どうぶつパズル</title>
+
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #e8f7ff;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 26px;
+}
+
+.board {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.slot {
+  width: 80px;
+  height: 80px;
+  border-radius: 16px;
+  background: #ffffffaa;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pieces {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.piece {
+  width: 80px;
+  height: 80px;
+  background: #fff;
+  border-radius: 16px;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.message {
+  font-size: 22px;
+  margin-top: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>どうぶつパズル 🧩</h1>
+<p>したから えらんで そろえてね</p>
+
+<div class="board">
+  <div class="slot" id="s0"></div>
+  <div class="slot" id="s1"></div>
+  <div class="slot" id="s2"></div>
+</div>
+
+<div class="pieces">
+  <div class="piece" onclick="pick('🐶')">🐶</div>
+  <div class="piece" onclick="pick('🐱')">🐱</div>
+  <div class="piece" onclick="pick('🐘')">🐘</div>
+</div>
+
+<div class="message" id="msg"></div>
+
+<script>
+const answer = ["🐶","🐱","🐘"];
+let index = 0;
+
+function pick(animal) {
+  if (index >= answer.length) return;
+
+  document.getElementById("s" + index).textContent = animal;
+
+  if (animal === answer[index]) {
+    index++;
+    if (index === answer.length) {
+      document.getElementById("msg").textContent = "🎉 できたね！";
+    }
+  } else {
+    document.getElementById("msg").textContent = "だいじょうぶ！もういっかい";
+  }
+}
+</script>
+
+</body>
+</html>
