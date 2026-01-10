@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>どうぶつパズル</title>
+<title>どうぶつ はめこみパズル</title>
 
 <style>
 body {
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #e8f7ff;
+  background: #f0f8ff;
   text-align: center;
   padding: 20px;
 }
@@ -20,32 +20,34 @@ h1 {
 .board {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 16px;
   margin: 20px 0;
 }
 
-.slot {
-  width: 80px;
-  height: 80px;
-  border-radius: 16px;
-  background: #ffffffaa;
+.shadow {
+  width: 90px;
+  height: 90px;
+  background: #dbe7f3;
+  border-radius: 20px;
   font-size: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 0.4;
 }
 
 .pieces {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 16px;
+  margin-top: 20px;
 }
 
 .piece {
-  width: 80px;
-  height: 80px;
+  width: 90px;
+  height: 90px;
   background: #fff;
-  border-radius: 16px;
+  border-radius: 20px;
   font-size: 40px;
   display: flex;
   align-items: center;
@@ -54,48 +56,61 @@ h1 {
   box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
 
+.selected {
+  outline: 4px solid #ff9800;
+}
+
 .message {
   font-size: 22px;
-  margin-top: 16px;
+  margin-top: 20px;
 }
 </style>
 </head>
 
 <body>
 
-<h1>どうぶつパズル 🧩</h1>
-<p>したから えらんで そろえてね</p>
+<h1>どうぶつ はめこみパズル 🧩</h1>
+<p>どうぶつを えらんで かげに いれてね</p>
 
 <div class="board">
-  <div class="slot" id="s0"></div>
-  <div class="slot" id="s1"></div>
-  <div class="slot" id="s2"></div>
+  <div class="shadow" onclick="place('🐶',0)">🐶</div>
+  <div class="shadow" onclick="place('🐱',1)">🐱</div>
+  <div class="shadow" onclick="place('🐘',2)">🐘</div>
 </div>
 
 <div class="pieces">
-  <div class="piece" onclick="pick('🐶')">🐶</div>
-  <div class="piece" onclick="pick('🐱')">🐱</div>
-  <div class="piece" onclick="pick('🐘')">🐘</div>
+  <div class="piece" onclick="select('🐱')">🐱</div>
+  <div class="piece" onclick="select('🐘')">🐘</div>
+  <div class="piece" onclick="select('🐶')">🐶</div>
 </div>
 
 <div class="message" id="msg"></div>
 
 <script>
 const answer = ["🐶","🐱","🐘"];
-let index = 0;
+let selected = null;
+let cleared = [false,false,false];
 
-function pick(animal) {
-  if (index >= answer.length) return;
+function select(animal) {
+  selected = animal;
+  document.querySelectorAll('.piece').forEach(p => p.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+}
 
-  document.getElementById("s" + index).textContent = animal;
+function place(animal, index) {
+  if (!selected || cleared[index]) return;
 
-  if (animal === answer[index]) {
-    index++;
-    if (index === answer.length) {
-      document.getElementById("msg").textContent = "🎉 できたね！";
+  if (selected === answer[index]) {
+    document.querySelectorAll('.shadow')[index].textContent = selected;
+    document.querySelectorAll('.shadow')[index].style.opacity = 1;
+    cleared[index] = true;
+    document.getElementById("msg").textContent = "いいね！";
+
+    if (cleared.every(v => v)) {
+      document.getElementById("msg").textContent = "🎉 ぜんぶ できた！";
     }
   } else {
-    document.getElementById("msg").textContent = "だいじょうぶ！もういっかい";
+    document.getElementById("msg").textContent = "ちがうよ〜";
   }
 }
 </script>
