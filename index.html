@@ -3,51 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>どうぶつ はめこみパズル</title>
+<title>Animal Shape Puzzle</title>
 
 <style>
 body {
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #f0f8ff;
+  background: #eef6ff;
   text-align: center;
   padding: 20px;
 }
 
-h1 {
-  font-size: 26px;
+h1 { font-size: 26px; }
+
+.level {
+  margin: 10px 0;
+}
+
+button {
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: none;
+  background: #007aff;
+  color: #fff;
+  font-size: 16px;
+  margin: 4px;
 }
 
 .board {
   display: flex;
   justify-content: center;
-  gap: 16px;
+  gap: 12px;
   margin: 20px 0;
 }
 
 .shadow {
-  width: 90px;
-  height: 90px;
-  background: #dbe7f3;
-  border-radius: 20px;
+  width: 80px;
+  height: 80px;
+  border-radius: 18px;
+  background: #cfd8dc;
   font-size: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.4;
+  opacity: 0.3;
 }
 
 .pieces {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 16px;
-  margin-top: 20px;
+  gap: 12px;
 }
 
 .piece {
-  width: 90px;
-  height: 90px;
+  width: 80px;
+  height: 80px;
   background: #fff;
-  border-radius: 20px;
+  border-radius: 18px;
   font-size: 40px;
   display: flex;
   align-items: center;
@@ -60,9 +72,14 @@ h1 {
   outline: 4px solid #ff9800;
 }
 
+.star {
+  font-size: 22px;
+  margin-top: 10px;
+}
+
 .message {
   font-size: 22px;
-  margin-top: 20px;
+  margin-top: 12px;
 }
 </style>
 </head>
@@ -70,41 +87,86 @@ h1 {
 <body>
 
 <h1>どうぶつ はめこみパズル 🧩</h1>
-<p>どうぶつを えらんで かげに いれてね</p>
 
-<div class="board">
-  <div class="shadow" onclick="place('🐶',0)">🐶</div>
-  <div class="shadow" onclick="place('🐱',1)">🐱</div>
-  <div class="shadow" onclick="place('🐘',2)">🐘</div>
+<div class="level">
+  <button onclick="start(3)">レベル1</button>
+  <button onclick="start(4)">レベル2</button>
 </div>
 
-<div class="pieces">
-  <div class="piece" onclick="select('🐱')">🐱</div>
-  <div class="piece" onclick="select('🐘')">🐘</div>
-  <div class="piece" onclick="select('🐶')">🐶</div>
-</div>
+<div class="star">⭐ <span id="stars">0</span></div>
+
+<div class="board" id="board"></div>
+<div class="pieces" id="pieces"></div>
 
 <div class="message" id="msg"></div>
 
 <script>
-const answer = ["🐶","🐱","🐘"];
-let selected = null;
-let cleared = [false,false,false];
+const animals = [
+  {emoji:"🐶", en:"Dog"},
+  {emoji:"🐱", en:"Cat"},
+  {emoji:"🐘", en:"Elephant"},
+  {emoji:"🦁", en:"Lion"},
+  {emoji:"🐼", en:"Panda"},
+  {emoji:"🐰", en:"Rabbit"},
+  {emoji:"🐸", en:"Frog"},
+  {emoji:"🐵", en:"Monkey"},
+  {emoji:"🐮", en:"Cow"}
+];
 
-function select(animal) {
-  selected = animal;
-  document.querySelectorAll('.piece').forEach(p => p.classList.remove('selected'));
-  event.currentTarget.classList.add('selected');
+let answer = [];
+let selected = null;
+let selectedEl = null;
+let cleared = [];
+let stars = 0;
+
+function start(count) {
+  answer = animals.slice(0, count);
+  cleared = Array(count).fill(false);
+  selected = null;
+  selectedEl = null;
+  document.getElementById("msg").textContent = "";
+
+  const board = document.getElementById("board");
+  const pieces = document.getElementById("pieces");
+  board.innerHTML = "";
+  pieces.innerHTML = "";
+
+  answer.forEach((a, i) => {
+    const s = document.createElement("div");
+    s.className = "shadow";
+    s.textContent = a.emoji;
+    s.style.opacity = "0.2";
+    s.onclick = () => place(i);
+    board.appendChild(s);
+  });
+
+  shuffle([...answer]).forEach(a => {
+    const p = document.createElement("div");
+    p.className = "piece";
+    p.textContent = a.emoji;
+    p.onclick = () => select(a, p);
+    pieces.appendChild(p);
+  });
 }
 
-function place(animal, index) {
+function select(animal, el) {
+  selected = animal;
+  selectedEl = el;
+  document.querySelectorAll('.piece').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function place(index) {
   if (!selected || cleared[index]) return;
 
   if (selected === answer[index]) {
-    document.querySelectorAll('.shadow')[index].textContent = selected;
+    document.querySelectorAll('.shadow')[index].textContent = selected.emoji;
     document.querySelectorAll('.shadow')[index].style.opacity = 1;
     cleared[index] = true;
-    document.getElementById("msg").textContent = "いいね！";
+    selectedEl.style.visibility = "hidden";
+    speak(selected.en);
+    stars++;
+    document.getElementById("stars").textContent = stars;
 
     if (cleared.every(v => v)) {
       document.getElementById("msg").textContent = "🎉 ぜんぶ できた！";
@@ -113,6 +175,20 @@ function place(animal, index) {
     document.getElementById("msg").textContent = "ちがうよ〜";
   }
 }
+
+function speak(word) {
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = "en-US";
+    speechSynthesis.speak(u);
+  }
+}
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+start(3);
 </script>
 
 </body>
